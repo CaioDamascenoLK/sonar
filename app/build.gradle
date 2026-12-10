@@ -1,0 +1,62 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// A versão do app fica no versao.json (na raiz do repo).
+def pkg = new JsonSlurper().parse(rootProject.file('versao.json'))
+def ver = pkg.version as String
+def nums = ver.tokenize('.').collect { (it.replaceAll(/\D.*$/, '') ?: '0') as int }
+
+android {
+    namespace 'com.caio.sonar'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.caio.sonar'
+        minSdk 24
+        targetSdk 35
+        versionCode nums[0] * 10000 + nums[1] * 100 + nums[2]
+        versionName ver
+    }
+
+    signingConfigs {
+        release {
+            // Chave fixa: toda versão precisa ser assinada com a mesma, senão o celular recusa a atualização.
+            storeFile file(System.getenv('SONAR_KEYSTORE') ?: 'sonar.jks')
+            storePassword System.getenv('SONAR_KEY_PASS') ?: 'sonarsonar'
+            keyAlias 'sonar'
+            keyPassword System.getenv('SONAR_KEY_PASS') ?: 'sonarsonar'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

@@ -1,0 +1,57 @@
+# Testa a matemática do sonar com cômodos de mentira, compila o APK e, quando a versão do
+# versao.json ainda não tem release, publica o APK no GitHub Releases.
+name: Lançar versão
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testar a matemática (cômodo silencioso e cômodo com ventilador)
+        run: |
+          node testes/sala-sintetica.js
+          node testes/sala-sintetica.js 0.01
+          for f in app/src/main/assets/*.js; do node --check "$f"; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Compilar o APK
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Mostrar o erro (se deu ruim)
+        if: failure()
+        run: |
+          grep -E "^e: |error:|What went wrong|Could not|> " build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./versao.json').version")
+          mkdir -p saida
+          cp app/build/outputs/apk/release/app-release.apk "saida/Sonar-$V.apk"
+          cp app/build/outputs/apk/release/app-release.apk saida/Sonar.apk
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "v$V já existe, só compilei."
+          else
+            gh release create "v$V" saida/*.apk --title "Sonar $V" --notes "Baixe o **Sonar.apk** no celular e instale (o Android vai pedir pra permitir instalar apps de fora da loja)."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: saida/*.apk

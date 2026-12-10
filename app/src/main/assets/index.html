@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sonar</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo"><div class="marca"><span class="logo"><i></i><i></i><i></i></span><b>Sonar</b></div><span class="sub">ouvindo o seu cômodo</span></header>
+
+<main>
+  <!-- medir -->
+  <section class="tela" id="t-medir">
+    <div class="radar" id="radar">
+      <span class="onda"></span><span class="onda"></span><span class="onda"></span>
+      <button class="botao-medir" id="medir"><span id="medir-txt">Medir</span><small id="medir-sub">toque e fique em silêncio</small></button>
+    </div>
+    <div class="barra" id="progresso" hidden><i></i></div>
+    <ol class="dicas" id="dicas">
+      <li>Fique no lugar que você quer medir, com o celular na mão, longe do corpo.</li>
+      <li>Silêncio: desligue ventilador e música. Eu aumento o volume sozinho durante a medida.</li>
+      <li>Vai tocar um chiado de 5 segundos que sobe do grave pro agudo. É assim que eu escuto o eco.</li>
+    </ol>
+
+    <div class="resultado" id="resultado" hidden>
+      <div class="cartao perfil">
+        <div class="icone" id="r-icone"></div>
+        <div><h2 id="r-nome"></h2><p id="r-texto"></p></div>
+      </div>
+      <div class="numeros">
+        <div class="cartao num"><span>O eco dura</span><b id="r-rt"></b><small>tempo pra cair 60 dB (RT60)</small></div>
+        <div class="cartao num"><span>Voz aqui fica</span><b id="r-voz"></b><small id="r-c50"></small></div>
+        <div class="cartao num"><span>Medida</span><b id="r-conf"></b><small id="r-snr"></small></div>
+      </div>
+      <div class="cartao"><h3>O som morrendo</h3><canvas id="r-curva" height="160"></canvas><p class="dica">A linha mostra o eco perdendo força depois do estalo. Quanto mais deitada, mais o cômodo ecoa.</p></div>
+      <div class="cartao"><h3>Grave, médio e agudo</h3><div class="bandas" id="r-bandas"></div><p class="dica" id="r-bandas-txt"></p></div>
+      <div class="cartao"><h3>Ecos fortes</h3><ul class="ecos" id="r-ecos"></ul><p class="dica">O som vai até a superfície e volta: o atraso diz a distância. Pra medir o cômodo, use a aba <b>Medidas</b>.</p></div>
+      <div class="acoes">
+        <button class="btn" id="ouvir-palma">👏 Ouvir uma palma aqui</button>
+        <button class="btn" id="ouvir-musica">🎵 Ouvir música aqui</button>
+        <button class="btn" id="ouvir-eco">〰 Ouvir o eco puro</button>
+        <button class="btn pri" id="salvar">💾 Salvar esta sala</button>
+        <button class="btn" id="exportar">📤 Exportar eco (.wav)</button>
+      </div>
+      <p class="dica">O arquivo exportado é a "impressão digital" do cômodo: abra na Orquestra Viva (ou em qualquer programa de música com reverb por convolução) e o som passa a tocar como se fosse aqui.</p>
+    </div>
+  </section>
+
+  <!-- medidas -->
+  <section class="tela" id="t-paredes" hidden>
+    <div class="cartao">
+      <h2>Medir o cômodo</h2>
+      <p>Fique <b>no meio do cômodo</b>, com o celular na altura do peito. Pra cada lado, aponte a <b>parte de baixo do celular</b> (onde fica o alto-falante) pra parede e toque no botão. Comece pelo chão: ele me ajuda a não confundir o eco do chão com o da parede.</p>
+    </div>
+    <div class="paredes" id="paredes"></div>
+    <div class="cartao" id="medidas" hidden>
+      <h3>O seu cômodo</h3>
+      <div class="planta"><canvas id="planta" height="220"></canvas></div>
+      <div class="numeros" id="medidas-num"></div>
+      <p class="dica" id="medidas-txt"></p>
+    </div>
+  </section>
+
+  <!-- salas -->
+  <section class="tela" id="t-salas" hidden>
+    <div class="cartao"><h2>Minhas salas</h2><p class="dica">Cada sala salva guarda o eco dela. Dá pra ouvir de novo, comparar e exportar.</p></div>
+    <div class="lista" id="salas"></div>
+  </section>
+</main>
+
+<nav class="abas">
+  <button data-tela="medir" aria-pressed="true"><span>◎</span>Medir</button>
+  <button data-tela="paredes" aria-pressed="false"><span>⬚</span>Medidas</button>
+  <button data-tela="salas" aria-pressed="false"><span>☰</span>Salas</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="acustica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
