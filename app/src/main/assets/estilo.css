@@ -93,3 +93,8 @@ canvas{width:100%;display:block}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.ruim{border-color:var(--ruim)}
 @media (max-width:380px){.numeros{grid-template-columns:1fr 1fr}.acoes{grid-template-columns:1fr}}
+
+.morcego{position:relative;padding:8px}
+.morcego canvas{width:100%;height:auto;display:block;border-radius:12px;background:#05110c}
+.m-info{position:absolute;left:18px;top:16px;display:flex;flex-direction:column;color:#9ff0c4;text-shadow:0 1px 2px #000}
+.m-info b{font-size:22px}.m-info small{font-size:11px;opacity:.8}

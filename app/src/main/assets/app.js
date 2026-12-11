@@ -253,4 +253,58 @@
   desenhaParedes();
   addEventListener('resize', () => { if (atual && !$('resultado').hidden) curva(atual); desenhaMedidas(); });
   if (!nativo && !navigator.mediaDevices) toast('Abra pelo app (ou por https) pra poder usar o microfone.', true);
+
+  /* ---------- modo morcego (ecolocalização) ---------- */
+  {
+    const ANG = 360, FX = 120, MIN = 0.3, MAX = 6, grade = new Float32Array(ANG * FX), cv = $('m-mapa'), g = cv.getContext('2d');
+    const W = cv.width, R = W / 2 - 8, img = g.createImageData(W, W);
+    let dir = 0, ultimo = null, ligado = false, desenhando = false;
+    // cada pixel sabe a que ângulo (relativo à frente) e faixa ele corresponde: calcula uma vez só
+    const mapa = new Int32Array(W * W).fill(-1), angRel = new Float32Array(W * W);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const dx = x - W / 2, dy = W / 2 - y, r = Math.hypot(dx, dy) / R; if (r > 1) continue;
+      const m = r * MAX; if (m < MIN) continue;
+      mapa[y * W + x] = Math.min(FX - 1, Math.floor((m - MIN) / (MAX - MIN) * FX)); angRel[y * W + x] = Math.atan2(dx, dy);
+    }
+    window.morcego = (d, faixas) => {
+      dir = d; ultimo = faixas;
+      const a0 = Math.round(d / (2 * Math.PI) * ANG);
+      // o alto-falante espalha o som: pinta forte no centro e mais fraco até ±15°
+      for (let k = -15; k <= 15; k++) {
+        const peso = Math.cos(k / 15 * Math.PI / 2) * 0.55, a = ((a0 + k) % ANG + ANG) % ANG, base = a * FX;
+        for (let f = 0; f < FX; f++) { const v = faixas[f] / 255, c = grade[base + f]; grade[base + f] = c + (v - c) * peso; }
+      }
+      let f = faixas.findIndex(v => v > 150);
+      $('m-dist').textContent = f < 0 ? 'nada perto' : fmt(MIN + (f + 0.5) / FX * (MAX - MIN), 1) + ' m';
+      if (!desenhando) { desenhando = true; requestAnimationFrame(desenha); }
+    };
+    function desenha() {
+      desenhando = false;
+      const px = img.data;
+      for (let i = 0; i < mapa.length; i++) {
+        const f = mapa[i], o = i * 4;
+        if (f < 0) { px[o] = 5; px[o + 1] = 17; px[o + 2] = 12; px[o + 3] = 255; continue; }
+        let a = Math.round((dir + angRel[i]) / (2 * Math.PI) * ANG) % ANG; if (a < 0) a += ANG;
+        const v = Math.min(1, grade[a * FX + f] * 1.4);
+        px[o] = 10 + v * 120; px[o + 1] = 30 + v * 225; px[o + 2] = 22 + v * 150; px[o + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      // anéis de 1 em 1 metro, o feixe e você no meio
+      g.strokeStyle = 'rgba(159,240,196,.18)'; g.fillStyle = 'rgba(159,240,196,.5)'; g.font = '16px sans-serif'; g.lineWidth = 1;
+      for (let m = 1; m <= MAX; m++) { g.beginPath(); g.arc(W / 2, W / 2, m / MAX * R, 0, 7); g.stroke(); g.fillText(m + ' m', W / 2 + 4, W / 2 - m / MAX * R + 16); }
+      g.fillStyle = 'rgba(159,240,196,.12)'; g.beginPath(); g.moveTo(W / 2, W / 2); g.arc(W / 2, W / 2, R, -Math.PI / 2 - 0.26, -Math.PI / 2 + 0.26); g.fill();
+      g.fillStyle = '#9ff0c4'; g.beginPath(); g.arc(W / 2, W / 2, 6, 0, 7); g.fill();
+    }
+    const para = () => { ligado = false; $('m-liga').textContent = 'Começar'; $('m-liga').classList.add('pri'); };
+    window.morcegoErro = msg => { para(); toast(msg, true); };
+    window.morcegoParou = para;
+    $('m-liga').onclick = () => {
+      if (!nativo) return toast('O modo morcego precisa do app Android.', true);
+      ligado = !ligado; window.Sonar.morcego(ligado);
+      $('m-liga').textContent = ligado ? 'Parar' : 'Começar'; $('m-liga').classList.toggle('pri', !ligado);
+    };
+    $('m-limpa').onclick = () => { grade.fill(0); desenha(); };
+    document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => { if (ligado && b.dataset.tela !== 'morcego') { window.Sonar.morcego(false); para(); } }));
+    desenha();
+  }
 })();

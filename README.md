@@ -40,3 +40,7 @@ node testes/sala-sintetica.js 0.01     # com ventilador ligado
 - Celular longe do corpo (o corpo absorve som).
 - Fone desconectado: o chiado precisa sair do alto-falante.
 - Celular tem pouco grave: o número de 125 Hz é o menos confiável.
+
+## Modo morcego
+
+O celular solta cliques agudos (17 a 21 kHz) a cada 100 ms e escuta o eco, como um morcego. Junto com o sensor de rotação, desenha um mapa visto de cima das paredes e móveis grandes em volta, até uns 6 m. Funciona no escuro.

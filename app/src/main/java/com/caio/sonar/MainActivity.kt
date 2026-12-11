@@ -49,6 +49,7 @@ class MainActivity : Activity() {
     private val audio by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     @Volatile private var gravacao: ByteArray = ByteArray(0)
     @Volatile private var medindo = false
+    private val morcego by lazy { Morcego(this) { js(it) } }
     private var pendente: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -113,10 +114,24 @@ class MainActivity : Activity() {
         } catch (e: Exception) { false }
 
         @JavascriptInterface
+        fun morcego(liga: Boolean) {
+            if (!liga) { morcego.desliga(); runOnUiThread { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }; return }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2) }
+                js("window.morcegoErro && window.morcegoErro('Libere o microfone e toque de novo.')"); return
+            }
+            runOnUiThread { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            morcego.liga()
+        }
+
+        @JavascriptInterface
         fun versao(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
     }
 
+    override fun onPause() { super.onPause(); if (morcego.ativo) { morcego.desliga(); js("window.morcegoParou && window.morcegoParou()") } }
+
     override fun onRequestPermissionsResult(cod: Int, perms: Array<out String>, res: IntArray) {
+        if (cod == 2) return
         val json = pendente ?: return
         pendente = null
         if (res.isNotEmpty() && res[0] == PackageManager.PERMISSION_GRANTED) comecaMedida(json)

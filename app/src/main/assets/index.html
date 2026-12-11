@@ -62,6 +62,19 @@
     </div>
   </section>
 
+  <!-- morcego -->
+  <section class="tela" id="t-morcego" hidden>
+    <div class="cartao">
+      <h2>Modo morcego</h2>
+      <p>O celular solta cliquezinhos agudos e escuta o eco, como um morcego. Funciona no escuro. Segure o celular <b>deitado, na altura do peito</b>, aponte a <b>parte de baixo</b> (o alto-falante) e <b>gire devagar</b> no lugar: o mapa vai aparecendo em volta de você.</p>
+    </div>
+    <div class="cartao morcego"><canvas id="m-mapa" width="640" height="640"></canvas>
+      <div class="m-info"><b id="m-dist">-</b><small>até o eco mais forte na sua frente</small></div>
+    </div>
+    <div class="acoes"><button class="btn pri" id="m-liga">Começar</button><button class="btn" id="m-limpa">Limpar mapa</button></div>
+    <p class="dica">Vê paredes, portas e móveis grandes até uns 6 m. Coisas pequenas e finas quase não ecoam. Alguns cães e crianças conseguem ouvir os cliques.</p>
+  </section>
+
   <!-- salas -->
   <section class="tela" id="t-salas" hidden>
     <div class="cartao"><h2>Minhas salas</h2><p class="dica">Cada sala salva guarda o eco dela. Dá pra ouvir de novo, comparar e exportar.</p></div>
@@ -72,6 +85,7 @@
 <nav class="abas">
   <button data-tela="medir" aria-pressed="true"><span>◎</span>Medir</button>
   <button data-tela="paredes" aria-pressed="false"><span>⬚</span>Medidas</button>
+  <button data-tela="morcego" aria-pressed="false"><span>◍</span>Morcego</button>
   <button data-tela="salas" aria-pressed="false"><span>☰</span>Salas</button>
 </nav>
 <div class="toast" id="toast"></div>
