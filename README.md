@@ -43,4 +43,4 @@ node testes/sala-sintetica.js 0.01     # com ventilador ligado
 
 ## Modo morcego
 
-O celular solta cliques agudos (17 a 21 kHz) a cada 100 ms e escuta o eco, como um morcego. Junto com o sensor de rotação, desenha um mapa visto de cima das paredes e móveis grandes em volta, até uns 6 m. Funciona no escuro.
+O celular solta cliques agudos (19,5 a 22,5 kHz) a cada 100 ms e escuta o eco, como um morcego. Junto com o sensor de rotação, desenha um mapa visto de cima das paredes e móveis grandes em volta, até uns 6 m. Funciona no escuro.

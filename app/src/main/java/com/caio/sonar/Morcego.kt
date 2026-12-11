@@ -20,7 +20,7 @@ import kotlin.math.sqrt
 
 /*
  * Modo morcego: ecolocalização contínua.
- * A cada PERIODO o alto-falante solta um "clique" agudo (chirp de 17 a 21 kHz, quase inaudível).
+ * A cada PERIODO o alto-falante solta um "clique" agudo (chirp de 19,5 a 22,5 kHz, quase inaudível).
  * O microfone grava sem parar; cada pedaço é comparado com o clique (filtro casado). O pico maior
  * é o som direto (alto-falante -> microfone); o que vem depois são ecos, e o atraso dá a distância.
  * Junto vai a direção pra onde a parte de baixo do celular aponta (sensor de rotação), e a página
@@ -30,7 +30,7 @@ class Morcego(private val ctx: Context, private val envia: (String) -> Unit) : S
     companion object {
         const val TAXA = 48000
         const val PERIODO = 4800          // 100 ms entre cliques: ecos até ~17 m não se misturam
-        const val CLIQUE = 240            // 5 ms
+        const val CLIQUE = 480            // 10 ms: mais comprido e mais baixo, com a mesma energia
         const val MIN_M = 0.3
         const val MAX_M = 6.0
         const val FAIXAS = 120            // 5 cm cada
@@ -44,9 +44,9 @@ class Morcego(private val ctx: Context, private val envia: (String) -> Unit) : S
 
     private val clique = FloatArray(CLIQUE) { i ->
         val t = i.toDouble() / TAXA; val dur = CLIQUE.toDouble() / TAXA
-        val f0 = 17000.0; val f1 = 21000.0
+        val f0 = 19500.0; val f1 = 22500.0   // acima do que quase todo mundo ouve
         val fase = 2 * PI * (f0 * t + (f1 - f0) * t * t / (2 * dur))
-        (kotlin.math.sin(fase) * (0.5 - 0.5 * cos(2 * PI * i / (CLIQUE - 1)))).toFloat()
+        (kotlin.math.sin(fase) * (0.5 - 0.5 * cos(2 * PI * i / (CLIQUE - 1))) * 0.6).toFloat()
     }
 
     val ativo get() = ligado
